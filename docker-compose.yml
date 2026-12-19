@@ -6,6 +6,8 @@ x-api: &api
   working_dir: /app
   volumes:
     - ./apps/api:/app
+    # Dépendances PHP dans un volume Docker : bien plus rapide qu'un dossier partagé Windows/macOS.
+    - api_vendor:/app/vendor
   environment:
     DB_HOST: postgres
     REDIS_HOST: redis
@@ -103,6 +105,7 @@ services:
              mc mb --ignore-existing local/pressing"
 
 volumes:
+  api_vendor:
   postgres_data:
   minio_data:
   web_node_modules:
