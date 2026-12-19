@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "api:types": "openapi-typescript ${API_URL:-http://localhost:8000}/docs/api.json -o src/lib/api/schema.d.ts",
     "test:e2e": "playwright test"

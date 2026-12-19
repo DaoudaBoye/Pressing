@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 
-export default function TenantLayout({ children }: LayoutProps<"/">) {
+export default function TenantLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className="flex min-h-screen">
       <AppSidebar />
