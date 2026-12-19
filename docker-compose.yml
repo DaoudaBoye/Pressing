@@ -18,7 +18,17 @@ x-api: &api
 services:
   api:
     <<: *api
-    command: sh -c "composer install && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
+    # Serveur PHP intégré lancé directement : « artisan serve » ne transmet pas les variables
+    # d'environnement du conteneur (DB_HOST, REDIS_HOST…) au processus qui répond aux requêtes.
+    command: >
+      sh -c "composer install && php artisan migrate --force &&
+             cd public && php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      AWS_ENDPOINT: http://minio:9000
+      AWS_URL: http://localhost:9000/pressing
+      PHP_CLI_SERVER_WORKERS: 4
     ports: ["8000:8000"]
 
   queue:
