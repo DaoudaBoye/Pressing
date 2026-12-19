@@ -23,7 +23,7 @@ final class ModuleServiceProvider extends ServiceProvider
         ]);
 
         // Les identifiants exposés dans les URL sont des UUID : on rejette tôt le reste.
-        foreach (['user', 'agency', 'role', 'tenant'] as $parameter) {
+        foreach (['user', 'agency', 'role', 'tenant', 'customer', 'article_type', 'service', 'service_option'] as $parameter) {
             Route::pattern($parameter, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}');
         }
 

@@ -9,6 +9,10 @@ declare(strict_types=1);
 */
 
 use App\Core\Tenancy\TenantContext;
+use App\Modules\Catalog\Models\ArticleType;
+use App\Modules\Catalog\Models\Service;
+use App\Modules\Catalog\Models\ServiceOption;
+use App\Modules\Customers\Models\Customer;
 use App\Modules\Organization\Models\Agency;
 use App\Modules\Staff\Models\Role;
 use App\Modules\Staff\Models\User;
@@ -26,6 +30,14 @@ function isolationFixtures(): array
         'user' => fn (array $b) => Companies::employee($b['tenant'], 'cashier', [$b['agency']])->public_id,
         'agency' => fn (array $b) => $b['agency']->public_id,
         'role' => fn (array $b) => Companies::within($b['tenant'], fn () => Role::query()->where('name', 'cashier')->value('public_id')),
+        'customer' => fn (array $b) => Companies::within($b['tenant'], fn () => Customer::query()->create([
+            'full_name' => 'Client Beta', 'phone' => '+221770000'.random_int(100, 999),
+        ])->public_id),
+        'article_type' => fn (array $b) => Companies::within($b['tenant'], fn () => ArticleType::query()->create(['name' => 'Article '.Str::random(6)])->public_id),
+        'service' => fn (array $b) => Companies::within($b['tenant'], fn () => Service::query()->create(['name' => 'Service '.Str::random(6)])->public_id),
+        'service_option' => fn (array $b) => Companies::within($b['tenant'], fn () => ServiceOption::query()->create([
+            'name' => 'Option '.Str::random(6), 'pricing' => 'fixed', 'amount' => 500,
+        ])->public_id),
     ];
 }
 
@@ -81,9 +93,22 @@ it('answers 404 when a user targets another company\'s resource on any route', f
 
 it('never lists another company\'s data', function () {
     $bUser = Companies::employee($this->b['tenant'], 'cashier', [$this->b['agency']], ['name' => 'Employé Beta']);
+    $bCatalog = Companies::within($this->b['tenant'], function () {
+        $article = ArticleType::query()->create(['name' => 'Grand boubou Beta']);
+        $service = Service::query()->create(['name' => 'Nettoyage Beta']);
+        DB::table('price_list_items')->insert([
+            'tenant_id' => $this->b['tenant']->id, 'article_type_id' => $article->id, 'service_id' => $service->id, 'price' => 987654,
+        ]);
+
+        return [
+            Customer::query()->create(['full_name' => 'Cliente Beta', 'phone' => '+221779998877'])->public_id,
+            $article->public_id, $service->public_id,
+        ];
+    });
     $secrets = [
         $this->b['tenant']->public_id, $this->b['agency']->public_id, $this->b['owner']->public_id,
         $this->b['owner']->email, $bUser->public_id, 'Pressing Beta', 'BET',
+        ...$bCatalog, 'Cliente Beta', '779998877', 'Grand boubou Beta', 'Nettoyage Beta', '987654',
     ];
 
     foreach (tenantRoutes() as $route) {
@@ -111,6 +136,32 @@ it('rejects references to another company in request bodies', function () {
         'name' => 'Intrus', 'email' => 'intrus@example.test', 'password' => 'motdepasse1',
         'role_ids' => [$aRole], 'agency_ids' => [$this->b['agency']->public_id],
     ])->assertUnprocessable()->assertJsonStructure(['errors' => ['agency_ids.0']]);
+});
+
+it('rejects catalog references to another company when setting prices', function () {
+    [$bArticle, $bService] = Companies::within($this->b['tenant'], fn () => [
+        ArticleType::query()->create(['name' => 'Chemise'])->public_id,
+        Service::query()->create(['name' => 'Lavage'])->public_id,
+    ]);
+    [$aArticle, $aService] = Companies::within($this->a['tenant'], fn () => [
+        ArticleType::query()->create(['name' => 'Chemise'])->public_id,
+        Service::query()->create(['name' => 'Lavage'])->public_id,
+    ]);
+
+    $this->actingAs($this->a['owner'])->putJson('/api/v1/price-list', [
+        'prices' => [['article_type_id' => $bArticle, 'service_id' => $aService, 'price' => 1000]],
+    ])->assertUnprocessable()->assertJsonStructure(['errors' => ['prices.0.article_type_id']]);
+
+    $this->actingAs($this->a['owner'])->putJson('/api/v1/price-list', [
+        'prices' => [['article_type_id' => $aArticle, 'service_id' => $bService, 'price' => 1000]],
+    ])->assertUnprocessable()->assertJsonStructure(['errors' => ['prices.0.service_id']]);
+
+    $this->actingAs($this->a['owner'])->putJson('/api/v1/price-list', [
+        'agency_id' => $this->b['agency']->public_id,
+        'prices' => [['article_type_id' => $aArticle, 'service_id' => $aService, 'price' => 1000]],
+    ])->assertUnprocessable()->assertJsonStructure(['errors' => ['agency_id']]);
+
+    expect(Companies::within($this->b['tenant'], fn () => DB::table('price_list_items')->count()))->toBe(0);
 });
 
 it('ignores any tenant_id sent by the client', function () {
@@ -181,6 +232,6 @@ it('grants permissions from the employee own roles, whichever company built the 
     // Le cache des permissions est partagé : ici il est construit pendant une requête de A.
     Companies::within($this->a['tenant'], fn () => $registrar->getPermissions());
 
-    $this->actingAs($this->b['owner'])->getJson('/api/v1/agencies')->assertOk();
-    $this->actingAs($this->b['owner'])->getJson('/api/v1/users')->assertOk();
+    $this->actingAs($this->b['owner'])->getJson('/api/v1/customers')->assertOk();
+    $this->actingAs($this->b['owner'])->getJson('/api/v1/article-types')->assertOk();
 });

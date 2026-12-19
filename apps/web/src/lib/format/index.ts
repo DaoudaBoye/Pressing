@@ -29,3 +29,9 @@ export function formatTime(iso: string): string {
 export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: DISPLAY_TIME_ZONE }).format(new Date(iso));
 }
+
+/** +221771234567 → « +221 77 123 45 67 » (numéros sénégalais) ; autres numéros inchangés. */
+export function formatPhone(e164: string): string {
+  const match = /^\+221(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(e164);
+  return match ? `+221 ${match.slice(1).join(" ")}` : e164;
+}

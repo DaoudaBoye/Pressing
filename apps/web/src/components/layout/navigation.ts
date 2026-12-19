@@ -9,6 +9,7 @@ import {
   ScanLine,
   Settings,
   Shirt,
+  Tags,
   Truck,
   Users,
   Wallet,
@@ -28,7 +29,7 @@ export type NavItem = {
 export type NavSection = { label?: string; items: NavItem[] };
 
 /** Phase actuellement livrée : les modules des phases suivantes sont affichés comme « à venir ». */
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;
 
 export const SETTINGS_PERMISSIONS: Permission[] = [
   "company.manage",
@@ -64,7 +65,20 @@ export const navigation: NavSection[] = [
   {
     label: "Gestion",
     items: [
-      { label: "Clients", href: "/customers", icon: Users, phase: 2 },
+      {
+        label: "Clients",
+        href: "/customers",
+        icon: Users,
+        phase: 2,
+        anyOf: ["customers.view", "customers.manage"],
+      },
+      {
+        label: "Catalogue et tarifs",
+        href: "/catalog",
+        icon: Tags,
+        phase: 2,
+        anyOf: ["catalog.view", "catalog.manage"],
+      },
       { label: "Stocks", href: "/inventory", icon: Boxes, phase: 9 },
       {
         label: "Paramètres",

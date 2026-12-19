@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/", destination: "/dashboard", permanent: false },
       { source: "/platform", destination: "/platform/tenants", permanent: false },
+      { source: "/catalog", destination: "/catalog/prices", permanent: false },
     ];
   },
   cacheComponents: true,

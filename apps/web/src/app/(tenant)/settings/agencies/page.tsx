@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AgencyList } from "@/features/agencies/agency-list";
-import { RequirePermission } from "@/features/settings/settings-nav";
+import { RequirePermission } from "@/features/auth/require-permission";
 
 export const metadata: Metadata = { title: "Agences" };
 
