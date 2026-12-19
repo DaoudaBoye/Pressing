@@ -29,7 +29,6 @@ docker compose exec api php artisan platform:create-admin --name="Admin" --email
 - Application web : <http://localhost:3000>
 - API : <http://localhost:8000/api/v1/health>
 - Documentation API (OpenAPI) : <http://localhost:8000/docs/api>
-- Console MinIO : <http://localhost:9001> (pressing / pressing-secret)
 
 ## Démarrage sans Docker
 

@@ -24,11 +24,14 @@ services:
   queue:
     <<: *api
     command: php artisan queue:work --tries=3
+    # Redémarre tant que « composer install » (lancé par le service api) n'est pas terminé.
+    restart: unless-stopped
     depends_on: [api]
 
   scheduler:
     <<: *api
     command: php artisan schedule:work
+    restart: unless-stopped
     depends_on: [api]
 
   web:
@@ -66,7 +69,12 @@ services:
       interval: 5s
       retries: 10
 
+  # Stockage S3 (photos d'articles, exports) : inutile avant la phase 3.
+  # Démarrage : docker compose --profile storage up -d
+  # L'image minio/minio n'est plus publiée sur Docker Hub : le service sera remplacé
+  # par un stockage S3 compatible maintenu quand le module en aura besoin.
   minio:
+    profiles: ["storage"]
     image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
@@ -77,6 +85,7 @@ services:
     ports: ["9000:9000", "9001:9001"]
 
   minio-setup:
+    profiles: ["storage"]
     image: minio/mc:latest
     depends_on: [minio]
     entrypoint: >
