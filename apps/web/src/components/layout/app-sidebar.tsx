@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { isAvailable, navigation, type NavItem } from "./navigation";
+import { Brand } from "./brand";
+import { isAvailable, type NavItem, type NavSection } from "./navigation";
 
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
   const Icon = item.icon;
   const base = "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm";
 
@@ -26,6 +27,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       href={item.href}
+      onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
         base,
@@ -39,33 +41,42 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
-export function AppSidebar() {
+export function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <aside className="border-border bg-surface hidden w-60 shrink-0 flex-col border-r lg:flex">
-      <div className="border-border flex h-14 items-center gap-2 border-b px-4">
-        <span className="bg-accent grid size-7 place-items-center rounded-md text-xs font-bold text-white">P</span>
-        <span className="text-sm font-semibold">Pressing</span>
+    <nav aria-label="Navigation principale" className="flex-1 space-y-5 overflow-y-auto p-3">
+      {sections.map((section, index) => (
+        <div key={section.label ?? index}>
+          {section.label && (
+            <p className="text-ink-faint px-2.5 pb-1.5 text-[11px] font-medium tracking-wide uppercase">
+              {section.label}
+            </p>
+          )}
+          <ul className="space-y-0.5">
+            {section.items.map((item) => (
+              <li key={item.href}>
+                <NavLink
+                  item={item}
+                  onNavigate={onNavigate}
+                  active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+export function AppSidebar({ sections }: { sections: NavSection[] }) {
+  return (
+    <aside className="border-border bg-surface sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r lg:flex">
+      <div className="border-border flex h-14 items-center border-b px-4">
+        <Brand />
       </div>
-      <nav aria-label="Navigation principale" className="flex-1 space-y-5 overflow-y-auto p-3">
-        {navigation.map((section, index) => (
-          <div key={section.label ?? index}>
-            {section.label && (
-              <p className="text-ink-faint px-2.5 pb-1.5 text-[11px] font-medium tracking-wide uppercase">
-                {section.label}
-              </p>
-            )}
-            <ul className="space-y-0.5">
-              {section.items.map((item) => (
-                <li key={item.href}>
-                  <NavLink item={item} active={pathname === item.href || pathname.startsWith(`${item.href}/`)} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
+      <SidebarNav sections={sections} />
     </aside>
   );
 }

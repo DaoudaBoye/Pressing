@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -24,6 +25,10 @@ final class ProblemDetails
     public static function render(Throwable $e, Request $request): JsonResponse
     {
         [$status, $title, $detail, $extra] = self::describe($e);
+        if ($e instanceof ValidationException && $status === 429) {
+            $title = 'Trop de tentatives';
+            $detail = collect($e->errors())->flatten()->first();
+        }
 
         $body = array_filter([
             'type' => 'about:blank',
@@ -52,13 +57,14 @@ final class ProblemDetails
     {
         return match (true) {
             $e instanceof ValidationException => [
-                422,
+                $e->status,
                 'Données invalides',
                 'Un ou plusieurs champs sont invalides.',
                 ['errors' => $e->errors()],
             ],
             $e instanceof AuthenticationException => [401, 'Non authentifié', 'Veuillez vous connecter.', []],
-            $e instanceof AuthorizationException => [403, 'Action non autorisée', $e->getMessage() ?: null, []],
+            $e instanceof AuthorizationException => [403, 'Action non autorisée', self::forbiddenDetail($e->getMessage()), []],
+            $e instanceof AccessDeniedHttpException => [403, 'Action non autorisée', self::forbiddenDetail($e->getMessage()), []],
             $e instanceof ModelNotFoundException,
             $e instanceof NotFoundHttpException => [404, 'Ressource introuvable', null, []],
             $e instanceof HttpExceptionInterface => [
@@ -69,6 +75,13 @@ final class ProblemDetails
             ],
             default => [500, 'Erreur interne', 'Une erreur inattendue est survenue.', []],
         };
+    }
+
+    private static function forbiddenDetail(string $message): string
+    {
+        return in_array($message, ['', 'This action is unauthorized.', 'Forbidden'], true)
+            ? 'Vous n\'avez pas les droits nécessaires pour cette action.'
+            : $message;
     }
 
     private static function titleFor(int $status): string

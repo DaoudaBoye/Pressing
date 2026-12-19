@@ -1,6 +1,7 @@
 <?php
 
-use App\Models\User;
+use App\Modules\Platform\Models\PlatformUser;
+use App\Modules\Staff\Models\User;
 
 return [
 
@@ -38,9 +39,16 @@ return [
     */
 
     'guards' => [
+        // Personnel des pressings.
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+        ],
+
+        // Administrateurs de la plateforme SaaS (console centrale), totalement séparés.
+        'platform' => [
+            'driver' => 'session',
+            'provider' => 'platform_users',
         ],
     ],
 
@@ -63,8 +71,13 @@ return [
 
     'providers' => [
         'users' => [
+            'driver' => 'tenant-aware',
+            'model' => User::class,
+        ],
+
+        'platform_users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'model' => PlatformUser::class,
         ],
 
         // 'users' => [

@@ -22,6 +22,8 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 docker compose up -d
 docker compose exec api php artisan key:generate
+docker compose exec api php artisan migrate
+docker compose exec api php artisan platform:create-admin --name="Admin" --email=admin@exemple.sn --password="un-mot-de-passe-long"
 ```
 
 - Application web : <http://localhost:3000>
@@ -39,6 +41,7 @@ cd apps/api
 composer install
 cp .env.example .env && php artisan key:generate
 php artisan migrate
+php artisan platform:create-admin --name="Admin" --email=admin@exemple.sn --password="un-mot-de-passe-long"
 php artisan serve            # http://localhost:8000
 
 # Web
@@ -48,6 +51,14 @@ cp .env.example .env.local
 npm run dev                  # http://localhost:3000
 ```
 
+## Premiers pas
+
+1. Console SaaS : <http://localhost:3000/platform/login> avec le compte créé par `platform:create-admin`.
+2. « Ouvrir une entreprise » crée l'entreprise, sa première agence, les rôles par défaut et le compte du propriétaire.
+3. Le propriétaire se connecte sur <http://localhost:3000/login> (e-mail ou téléphone) et gère ses agences, employés et rôles dans Paramètres.
+
+La base PostgreSQL applique la sécurité au niveau des lignes (RLS) : l'utilisateur applicatif `pressing` ne voit que l'entreprise du contexte courant. Pour inspecter toutes les données, utilisez le superutilisateur `postgres`.
+
 ## Qualité
 
 | Commande | Rôle |
@@ -55,7 +66,8 @@ npm run dev                  # http://localhost:3000
 | `cd apps/api && vendor/bin/pest` | Tests unitaires, fonctionnels et d'architecture (PostgreSQL `pressing_test`) |
 | `cd apps/api && vendor/bin/pint` | Formatage PHP |
 | `cd apps/web && npm run lint && npm run typecheck` | Lint et types |
-| `cd apps/web && npm run test:e2e` | Tests Playwright (API démarrée) |
+| `cd apps/api && vendor/bin/pest --testsuite=Isolation` | Preuves d'isolation entre entreprises (HTTP, Eloquent, RLS, clés composites) |
+| `cd apps/web && npm run test:e2e` | Tests Playwright (API démarrée, admin SaaS via `E2E_PLATFORM_EMAIL` / `E2E_PLATFORM_PASSWORD`) |
 | `cd apps/web && npm run api:types` | Régénère les types TypeScript depuis la spec OpenAPI |
 
 La CI GitHub Actions exécute l'ensemble à chaque pull request. Une phase n'est close que si la CI est verte.
@@ -64,8 +76,8 @@ La CI GitHub Actions exécute l'ensemble à chaque pull request. Une phase n'est
 
 | Phase | Contenu | État |
 | --- | --- | --- |
-| 0 | Socle : monorepo, Docker, CI, conventions, design system | En cours |
-| 1 | Tenancy, authentification, rôles et permissions, isolation prouvée | À venir |
+| 0 | Socle : monorepo, Docker, CI, conventions, design system | Livrée |
+| 1 | Tenancy, authentification, rôles et permissions, isolation prouvée | En revue |
 | 2 | Clients et catalogue | À venir |
 | 3 | Réception des commandes, tickets et QR codes | À venir |
 | 4 | Production et contrôle qualité | À venir |

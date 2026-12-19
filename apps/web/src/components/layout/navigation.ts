@@ -13,6 +13,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import type { Permission } from "@/lib/api/types";
 
 export type NavItem = {
   label: string;
@@ -20,12 +21,23 @@ export type NavItem = {
   icon: LucideIcon;
   /** Phase du plan de développement qui livre ce module. */
   phase: number;
+  /** Visible si l'employé a au moins une de ces permissions (confort : l'API reste juge). */
+  anyOf?: Permission[];
 };
 
 export type NavSection = { label?: string; items: NavItem[] };
 
 /** Phase actuellement livrée : les modules des phases suivantes sont affichés comme « à venir ». */
-export const CURRENT_PHASE = 0;
+export const CURRENT_PHASE = 1;
+
+export const SETTINGS_PERMISSIONS: Permission[] = [
+  "company.manage",
+  "agencies.manage",
+  "users.view",
+  "users.manage",
+  "roles.manage",
+  "audit.view",
+];
 
 export const navigation: NavSection[] = [
   {
@@ -54,9 +66,22 @@ export const navigation: NavSection[] = [
     items: [
       { label: "Clients", href: "/customers", icon: Users, phase: 2 },
       { label: "Stocks", href: "/inventory", icon: Boxes, phase: 9 },
-      { label: "Paramètres", href: "/settings", icon: Settings, phase: 1 },
+      {
+        label: "Paramètres",
+        href: "/settings",
+        icon: Settings,
+        phase: 1,
+        anyOf: SETTINGS_PERMISSIONS,
+      },
     ],
   },
 ];
 
 export const isAvailable = (item: NavItem) => item.phase <= CURRENT_PHASE;
+
+/** Retire les entrées auxquelles l'employé n'a pas accès, puis les sections vides. */
+export function visibleNavigation(can: (...permissions: Permission[]) => boolean): NavSection[] {
+  return navigation
+    .map((section) => ({ ...section, items: section.items.filter((item) => !item.anyOf || can(...item.anyOf)) }))
+    .filter((section) => section.items.length > 0);
+}
