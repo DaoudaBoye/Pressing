@@ -30,7 +30,15 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 const FIELDS = ["full_name", "phone", "email", "address", "type", "sms_opt_in", "whatsapp_opt_in", "notes"] as const;
 
-export function CustomerDialogContent({ customer, onDone }: { customer?: Customer; onDone: () => void }) {
+type CustomerDialogProps = {
+  customer?: Customer;
+  /** Pré-remplissage d'une nouvelle fiche (ex. le numéro tapé à la réception). */
+  initial?: { full_name?: string; phone?: string };
+  onDone: () => void;
+  onSaved?: (customer: Customer) => void;
+};
+
+export function CustomerDialogContent({ customer, initial, onDone, onSaved }: CustomerDialogProps) {
   const { can, readOnly } = useSession();
   const editable = can("customers.manage") && !readOnly;
   const save = useSaveCustomer();
@@ -38,8 +46,8 @@ export function CustomerDialogContent({ customer, onDone }: { customer?: Custome
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
-      full_name: customer?.full_name ?? "",
-      phone: customer?.phone ?? "",
+      full_name: customer?.full_name ?? initial?.full_name ?? "",
+      phone: customer?.phone ?? initial?.phone ?? "",
       email: customer?.email ?? "",
       address: customer?.address ?? "",
       type: customer?.type ?? "individual",
@@ -52,7 +60,7 @@ export function CustomerDialogContent({ customer, onDone }: { customer?: Custome
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         id: customer?.id,
         input: {
           ...values,
@@ -62,6 +70,7 @@ export function CustomerDialogContent({ customer, onDone }: { customer?: Custome
         },
       });
       toast.success(customer ? "Fiche client mise à jour." : "Client ajouté.");
+      onSaved?.(saved);
       onDone();
     } catch (error) {
       applyServerErrors(error, form.setError, FIELDS);

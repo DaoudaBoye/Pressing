@@ -271,6 +271,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commandes des agences de l'employé, les plus récentes d'abord
+         * @description Paramètres : `search` (numéro, nom ou téléphone du client), `status`, `agency`, `customer`, `per_page`.
+         */
+        get: operations["orders.index"];
+        put?: never;
+        post: operations["orders.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcul du prix avant validation, selon la grille de l'agence. Rien n'est enregistré */
+        post: operations["orders.quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orders.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/auth/login": {
         parameters: {
             query?: never;
@@ -567,6 +636,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/track/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders.track"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users": {
         parameters: {
             query?: never;
@@ -679,6 +764,10 @@ export interface components {
             ip_address: string | null;
             created_at: string;
         };
+        /** CancelOrderRequest */
+        CancelOrderRequest: {
+            reason: string;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             current_password: string;
@@ -701,6 +790,29 @@ export interface components {
             tax_id: string | null;
             currency: string;
             timezone: string;
+        };
+        /** CreateOrderRequest */
+        CreateOrderRequest: {
+            /** @description Agence de dépôt (UUID). */
+            agency_id: string;
+            lines: {
+                article_type_id: string;
+                service_id: string;
+                quantity: number;
+                option_ids?: string[];
+                notes?: string | null;
+            }[];
+            /** @description Remise en FCFA (permission « orders.discount »). */
+            discount_amount?: number | null;
+            /** @description Client (UUID), non archivé. */
+            customer_id: string;
+            discount_reason?: string | null;
+            /**
+             * Format: date-time
+             * @description Date de retrait annoncée ; par défaut, selon le délai des prestations.
+             */
+            promised_at?: string | null;
+            notes?: string | null;
         };
         /** CreateTenantRequest */
         CreateTenantRequest: {
@@ -793,6 +905,89 @@ export interface components {
          * @enum {string}
          */
         OptionPricing: "fixed" | "percent";
+        /** OrderResource */
+        OrderResource: {
+            id: string;
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+            customer: components["schemas"]["CustomerResource"];
+            agency: {
+                id: string;
+                code: string;
+                name: string;
+                phone: string | null;
+                address: string | null;
+            };
+            lines: {
+                article_name: string;
+                service_name: string;
+                quantity: number;
+                unit_price: number;
+                options_amount: number;
+                line_total: number;
+                notes: string | null;
+                options: {
+                    name: string;
+                    unit_surcharge: number;
+                }[];
+                /** @description Étiquettes des pièces de la ligne. */
+                items: {
+                    id: string;
+                    code: string;
+                    status: components["schemas"]["OrderStatus"];
+                    /** @enum {string} */
+                    status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+                }[];
+            }[];
+            pieces: number;
+            subtotal: number;
+            discount_amount: number;
+            discount_reason: string | null;
+            total: number;
+            promised_at: string;
+            notes: string | null;
+            /** @description Chemin de la page publique de suivi, encodé dans le QR code du ticket client. */
+            tracking_path: string;
+            created_by: string | null;
+            created_at: string;
+            cancelled_at: string | null;
+            cancelled_by: string | null;
+            cancel_reason: string | null;
+            can: {
+                cancel: boolean;
+            };
+        };
+        /**
+         * OrderStatus
+         * @description Cycle de vie d'une commande (et de chacune de ses pièces).
+         * @enum {string}
+         */
+        OrderStatus: "received" | "in_progress" | "ready" | "delivered" | "cancelled";
+        /** OrderSummaryResource */
+        OrderSummaryResource: {
+            id: string;
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+            customer: {
+                id: string;
+                full_name: string;
+                phone: string;
+            };
+            agency: {
+                id: string;
+                code: string;
+                name: string;
+            };
+            /** @description Nombre de pièces (étiquettes). */
+            pieces: number;
+            total: number;
+            promised_at: string;
+            created_at: string;
+        };
         /** PermissionResource */
         PermissionResource: {
             /** @enum {string} */
@@ -834,6 +1029,34 @@ export interface components {
             } | null;
             author: string | null;
             created_at: string;
+        };
+        /** QuoteOrderRequest */
+        QuoteOrderRequest: {
+            /** @description Agence de dépôt (UUID). */
+            agency_id: string;
+            lines: {
+                article_type_id: string;
+                service_id: string;
+                quantity: number;
+                option_ids?: string[];
+                notes?: string | null;
+            }[];
+            /** @description Remise en FCFA (permission « orders.discount »). */
+            discount_amount?: number | null;
+        };
+        /** QuotedLineResource */
+        QuotedLineResource: {
+            article_name: string;
+            service_name: string;
+            quantity: number;
+            unit_price: number;
+            /** @description Suppléments des options, par pièce (XOF). */
+            options_amount: number;
+            line_total: number;
+            options: {
+                name: string;
+                unit_surcharge: number;
+            }[];
         };
         /** RoleResource */
         RoleResource: {
@@ -953,6 +1176,24 @@ export interface components {
             address: string | null;
             agencies_count: number;
             users_count: number;
+            created_at: string;
+        };
+        /** TrackingResource */
+        TrackingResource: {
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+            company: string;
+            agency: {
+                name: string;
+                phone: string | null;
+                address: string | null;
+            };
+            pieces: number;
+            pieces_ready: number;
+            total: number;
+            promised_at: string;
             created_at: string;
         };
         /** UpdateCompanyRequest */
@@ -1673,6 +1914,175 @@ export interface operations {
             };
         };
     };
+    "orders.index": {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["OrderStatus"] | null;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `OrderSummaryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderSummaryResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description The "cursor" that points to the next set of items. */
+                            next_cursor: string | null;
+                            /** @description The "cursor" that points to the previous set of items. */
+                            prev_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteOrderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            lines: components["schemas"]["QuotedLineResource"][];
+                            subtotal: number;
+                            discount_amount: number;
+                            total: number;
+                            /** @description Date de retrait proposée par défaut. */
+                            promised_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order public id */
+                order: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "orders.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order public id */
+                order: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "platform.auth.login": {
         parameters: {
             query?: never;
@@ -2344,6 +2754,43 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "orders.track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TrackingResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TrackingResource"];
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "users.index": {

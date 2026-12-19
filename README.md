@@ -77,8 +77,8 @@ La CI GitHub Actions exécute l'ensemble à chaque pull request. Une phase n'est
 | --- | --- | --- |
 | 0 | Socle : monorepo, Docker, CI, conventions, design system | Livrée |
 | 1 | Tenancy, authentification, rôles et permissions, isolation prouvée | En revue (PR #2) |
-| 2 | Clients, catalogue et grille tarifaire (par agence, historisée) | En revue |
-| 3 | Réception des commandes, tickets et QR codes | À venir |
+| 2 | Clients, catalogue et grille tarifaire (par agence, historisée) | En revue (PR #3) |
+| 3 | Réception des commandes, tickets et QR codes | En revue |
 | 4 | Production et contrôle qualité | À venir |
 | 5 | Paiements et caisse | À venir |
 | 6 | Notifications SMS et WhatsApp | À venir |

@@ -13,6 +13,8 @@ use App\Modules\Catalog\Models\ArticleType;
 use App\Modules\Catalog\Models\Service;
 use App\Modules\Catalog\Models\ServiceOption;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Orders\Actions\CreateOrder;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Organization\Models\Agency;
 use App\Modules\Staff\Models\Role;
 use App\Modules\Staff\Models\User;
@@ -38,7 +40,25 @@ function isolationFixtures(): array
         'service_option' => fn (array $b) => Companies::within($b['tenant'], fn () => ServiceOption::query()->create([
             'name' => 'Option '.Str::random(6), 'pricing' => 'fixed', 'amount' => 500,
         ])->public_id),
+        'order' => fn (array $b) => isolationOrder($b)->public_id,
     ];
+}
+
+/** Commande réelle de l'entreprise B, passée par l'action de réception. */
+function isolationOrder(array $b, string $customerName = 'Client Commande Beta'): Order
+{
+    return Companies::within($b['tenant'], function () use ($b, $customerName) {
+        $article = ArticleType::query()->create(['name' => 'Article '.Str::random(6)]);
+        $service = Service::query()->create(['name' => 'Service '.Str::random(6)]);
+        DB::table('price_list_items')->insert([
+            'tenant_id' => $b['tenant']->id, 'article_type_id' => $article->id, 'service_id' => $service->id, 'price' => 4321,
+        ]);
+        $customer = Customer::query()->create(['full_name' => $customerName, 'phone' => '+221778'.random_int(100000, 999999)]);
+
+        return app(CreateOrder::class)($b['owner'], $b['agency'], $customer, ['lines' => [
+            ['article_type_id' => $article->public_id, 'service_id' => $service->public_id, 'quantity' => 1],
+        ]]);
+    });
 }
 
 /** @return list<Route> */
@@ -105,7 +125,9 @@ it('never lists another company\'s data', function () {
             $article->public_id, $service->public_id,
         ];
     });
+    $bOrder = isolationOrder($this->b, 'Cliente Commande Beta');
     $secrets = [
+        $bOrder->public_id, $bOrder->number, $bOrder->tracking_token, 'Cliente Commande Beta',
         $this->b['tenant']->public_id, $this->b['agency']->public_id, $this->b['owner']->public_id,
         $this->b['owner']->email, $bUser->public_id, 'Pressing Beta', 'BET',
         ...$bCatalog, 'Cliente Beta', '779998877', 'Grand boubou Beta', 'Nettoyage Beta', '987654',
@@ -162,6 +184,34 @@ it('rejects catalog references to another company when setting prices', function
     ])->assertUnprocessable()->assertJsonStructure(['errors' => ['agency_id']]);
 
     expect(Companies::within($this->b['tenant'], fn () => DB::table('price_list_items')->count()))->toBe(0);
+});
+
+it('rejects references to another company when taking an order', function () {
+    [$bCustomer, $bArticle, $bService] = Companies::within($this->b['tenant'], fn () => [
+        Customer::query()->create(['full_name' => 'Cliente Beta', 'phone' => '+221770001122'])->public_id,
+        ArticleType::query()->create(['name' => 'Chemise'])->public_id,
+        Service::query()->create(['name' => 'Lavage'])->public_id,
+    ]);
+    [$aCustomer, $aArticle, $aService] = Companies::within($this->a['tenant'], fn () => [
+        Customer::query()->create(['full_name' => 'Client Alpha', 'phone' => '+221770003344'])->public_id,
+        ArticleType::query()->create(['name' => 'Chemise'])->public_id,
+        Service::query()->create(['name' => 'Lavage'])->public_id,
+    ]);
+    $order = fn (array $overrides) => $this->actingAs($this->a['owner'])->postJson('/api/v1/orders', [
+        'agency_id' => $this->a['agency']->public_id,
+        'customer_id' => $aCustomer,
+        'lines' => [['article_type_id' => $aArticle, 'service_id' => $aService, 'quantity' => 1]],
+        ...$overrides,
+    ]);
+
+    $order(['agency_id' => $this->b['agency']->public_id])->assertUnprocessable()->assertJsonStructure(['errors' => ['agency_id']]);
+    $order(['customer_id' => $bCustomer])->assertUnprocessable()->assertJsonStructure(['errors' => ['customer_id']]);
+    $order(['lines' => [['article_type_id' => $bArticle, 'service_id' => $aService, 'quantity' => 1]]])
+        ->assertUnprocessable()->assertJsonStructure(['errors' => ['lines.0.article_type_id']]);
+    $order(['lines' => [['article_type_id' => $aArticle, 'service_id' => $bService, 'quantity' => 1]]])
+        ->assertUnprocessable()->assertJsonStructure(['errors' => ['lines.0.service_id']]);
+
+    expect(Companies::within($this->b['tenant'], fn () => DB::table('orders')->count()))->toBe(0);
 });
 
 it('ignores any tenant_id sent by the client', function () {
