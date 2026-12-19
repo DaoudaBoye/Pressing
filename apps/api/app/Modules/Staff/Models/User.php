@@ -80,9 +80,16 @@ final class User extends Authenticatable
         return $this->belongsToMany(Agency::class)->withPivot('tenant_id');
     }
 
+    /**
+     * Vérifie une permission à partir des rôles de l'employé, chargés depuis la base.
+     *
+     * On n'utilise pas hasPermissionTo() de spatie : son cache, partagé entre entreprises,
+     * associe chaque permission aux rôles visibles lors de sa construction, donc à ceux
+     * d'une seule entreprise (portée tenant sur Role). Il refuserait à tort les autres.
+     */
     public function hasPermission(Permission $permission): bool
     {
-        return $this->hasPermissionTo($permission->value);
+        return $this->getAllPermissions()->contains('name', $permission->value);
     }
 
     public function seesAllAgencies(): bool

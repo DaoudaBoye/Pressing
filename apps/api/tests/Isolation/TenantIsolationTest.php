@@ -16,6 +16,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\Support\Companies;
 
 /** Paramètres de route métier => fabrique d'une ressource de l'entreprise B. */
@@ -171,4 +172,15 @@ it('connects with a database role that cannot bypass row level security', functi
 
     expect($role->rolsuper)->toBeFalse('Le rôle PostgreSQL de l\'API ne doit pas être superutilisateur.')
         ->and($role->rolbypassrls)->toBeFalse('Le rôle PostgreSQL de l\'API ne doit pas contourner la RLS.');
+});
+
+it('grants permissions from the employee own roles, whichever company built the shared permission cache', function () {
+    $registrar = app(PermissionRegistrar::class);
+    $registrar->forgetCachedPermissions();
+
+    // Le cache des permissions est partagé : ici il est construit pendant une requête de A.
+    Companies::within($this->a['tenant'], fn () => $registrar->getPermissions());
+
+    $this->actingAs($this->b['owner'])->getJson('/api/v1/agencies')->assertOk();
+    $this->actingAs($this->b['owner'])->getJson('/api/v1/users')->assertOk();
 });

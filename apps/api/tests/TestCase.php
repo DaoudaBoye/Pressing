@@ -22,7 +22,9 @@ abstract class TestCase extends BaseTestCase
     {
         if ($this->app !== null) {
             $this->app->make(TenantContext::class)->clear();
-            $this->app->make(PermissionRegistrar::class)->setPermissionsTeamId(null);
+            if ($this->app->resolved(PermissionRegistrar::class)) {
+                $this->app->make(PermissionRegistrar::class)->setPermissionsTeamId(null);
+            }
         }
 
         parent::tearDown();
