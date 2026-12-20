@@ -25,3 +25,7 @@ export function formatTime(iso: string): string {
     timeZone: DISPLAY_TIME_ZONE,
   }).format(new Date(iso));
 }
+
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: DISPLAY_TIME_ZONE }).format(new Date(iso));
+}

@@ -20,12 +20,11 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: pressing_test
-          POSTGRES_USER: pressing
-          POSTGRES_PASSWORD: secret
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U pressing" --health-interval 5s --health-retries 10
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
@@ -40,6 +39,12 @@ jobs:
         with:
           path: apps/api/vendor
           key: composer-${{ hashFiles('apps/api/composer.lock') }}
+      - name: Rôle PostgreSQL applicatif (sans BYPASSRLS)
+        run: psql -v ON_ERROR_STOP=1 -f ../../infra/docker/postgres/init.sql
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/pint --test
@@ -73,12 +78,11 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: pressing
-          POSTGRES_USER: pressing
-          POSTGRES_PASSWORD: secret
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U pressing" --health-interval 5s --health-retries 10
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
@@ -96,16 +100,26 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - name: Démarrer l'API
         working-directory: apps/api
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          E2E_PLATFORM_EMAIL: e2e-admin@pressing.test
+          E2E_PLATFORM_PASSWORD: e2e-admin-password-2026
         run: |
+          psql -v ON_ERROR_STOP=1 -f ../../infra/docker/postgres/init.sql
           composer install --no-interaction --prefer-dist
           cp .env.example .env && php artisan key:generate
           php artisan migrate --force
+          php artisan platform:create-admin --name="Admin E2E" --email="$E2E_PLATFORM_EMAIL" --password="$E2E_PLATFORM_PASSWORD" --role=super_admin
           php artisan serve --port=8000 > /tmp/api.log 2>&1 &
       - name: Construire le web et lancer Playwright
         working-directory: apps/web
         env:
           CI: "true"
           NEXT_PUBLIC_API_URL: http://localhost:8000
+          E2E_PLATFORM_EMAIL: e2e-admin@pressing.test
+          E2E_PLATFORM_PASSWORD: e2e-admin-password-2026
         run: |
           npm ci
           npx playwright install --with-deps chromium

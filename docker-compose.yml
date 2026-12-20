@@ -6,6 +6,8 @@ x-api: &api
   working_dir: /app
   volumes:
     - ./apps/api:/app
+    # Dépendances PHP dans un volume Docker : bien plus rapide qu'un dossier partagé Windows/macOS.
+    - api_vendor:/app/vendor
   environment:
     DB_HOST: postgres
     REDIS_HOST: redis
@@ -18,17 +20,30 @@ x-api: &api
 services:
   api:
     <<: *api
-    command: sh -c "composer install && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
+    # Serveur PHP intégré lancé directement : « artisan serve » ne transmet pas les variables
+    # d'environnement du conteneur (DB_HOST, REDIS_HOST…) au processus qui répond aux requêtes.
+    command: >
+      sh -c "composer install && php artisan migrate --force &&
+             cd public && php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      AWS_ENDPOINT: http://minio:9000
+      AWS_URL: http://localhost:9000/pressing
+      PHP_CLI_SERVER_WORKERS: 4
     ports: ["8000:8000"]
 
   queue:
     <<: *api
     command: php artisan queue:work --tries=3
+    # Redémarre tant que « composer install » (lancé par le service api) n'est pas terminé.
+    restart: unless-stopped
     depends_on: [api]
 
   scheduler:
     <<: *api
     command: php artisan schedule:work
+    restart: unless-stopped
     depends_on: [api]
 
   web:
@@ -46,15 +61,15 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: pressing
-      POSTGRES_USER: pressing
-      POSTGRES_PASSWORD: secret
+      # Superutilisateur d'administration uniquement ; l'API utilise le rôle « pressing » (init.sql).
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports: ["5432:5432"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pressing -d pressing"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       retries: 10
 
@@ -66,7 +81,12 @@ services:
       interval: 5s
       retries: 10
 
+  # Stockage S3 (photos d'articles, exports) : inutile avant la phase 3.
+  # Démarrage : docker compose --profile storage up -d
+  # L'image minio/minio n'est plus publiée sur Docker Hub : le service sera remplacé
+  # par un stockage S3 compatible maintenu quand le module en aura besoin.
   minio:
+    profiles: ["storage"]
     image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
@@ -77,6 +97,7 @@ services:
     ports: ["9000:9000", "9001:9001"]
 
   minio-setup:
+    profiles: ["storage"]
     image: minio/mc:latest
     depends_on: [minio]
     entrypoint: >
@@ -84,6 +105,7 @@ services:
              mc mb --ignore-existing local/pressing"
 
 volumes:
+  api_vendor:
   postgres_data:
   minio_data:
   web_node_modules:
