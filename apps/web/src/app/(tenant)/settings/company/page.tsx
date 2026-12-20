@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CompanySettings } from "@/features/company/company-form";
-import { RequirePermission } from "@/features/settings/settings-nav";
+import { RequirePermission } from "@/features/auth/require-permission";
 
 export const metadata: Metadata = { title: "Entreprise" };
 

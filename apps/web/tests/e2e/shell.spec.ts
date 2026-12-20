@@ -29,8 +29,9 @@ test("the shell shows the real session, delivered modules and live API status", 
   await expect(nav.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Paramètres" })).toBeVisible();
   // Les modules des phases suivantes sont visibles mais non cliquables.
-  await expect(nav.getByRole("link", { name: /Réception/ })).toHaveCount(0);
-  await expect(nav.getByText("Réception")).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Réception" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: /Production/ })).toHaveCount(0);
+  await expect(nav.getByText("Production")).toBeVisible();
 
   await expect(page.getByText("Opérationnel")).toBeVisible();
   await expect(page.getByText("Base de données")).toBeVisible();

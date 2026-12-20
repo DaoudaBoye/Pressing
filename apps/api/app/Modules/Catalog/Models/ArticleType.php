@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Catalog\Models;
+
+use App\Core\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Type d'article déposé au pressing (chemise, boubou, drap…).
+ *
+ * @property int $id
+ * @property int $tenant_id
+ * @property string $public_id
+ * @property string $name
+ * @property ?string $category
+ * @property int $sort_order
+ * @property bool $is_active
+ */
+final class ArticleType extends Model
+{
+    use BelongsToTenant;
+    use HasUuids;
+
+    protected $guarded = ['id', 'public_id', 'tenant_id'];
+
+    protected $attributes = ['sort_order' => 0, 'is_active' => true];
+
+    public function uniqueIds(): array
+    {
+        return ['public_id'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean', 'sort_order' => 'integer'];
+    }
+}

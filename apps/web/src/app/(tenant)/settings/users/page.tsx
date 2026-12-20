@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RequirePermission } from "@/features/settings/settings-nav";
+import { RequirePermission } from "@/features/auth/require-permission";
 import { UserList } from "@/features/users/user-list";
 
 export const metadata: Metadata = { title: "Employés" };

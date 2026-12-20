@@ -40,6 +40,39 @@ export interface paths {
         patch: operations["agencies.update"];
         trace?: never;
     };
+    "/article-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Types d'articles, actifs et inactifs, dans l'ordre d'affichage */
+        get: operations["article-types.index"];
+        put?: never;
+        post: operations["article-types.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/article-types/{articleType}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["article-types.update"];
+        trace?: never;
+    };
     "/audit-logs": {
         parameters: {
             query?: never;
@@ -149,6 +182,75 @@ export interface paths {
         patch: operations["company.update"];
         trace?: never;
     };
+    "/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Clients de l'entreprise, recherche par nom ou fragment de numéro
+         * @description Paramètres : `search`, `archived` (1 pour les clients archivés), `per_page`.
+         */
+        get: operations["customers.index"];
+        put?: never;
+        post: operations["customers.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customers/{customer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["customers.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["customers.update"];
+        trace?: never;
+    };
+    "/customers/{customer}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archiver : le client disparaît des recherches, son historique reste */
+        post: operations["customers.archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customers/{customer}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["customers.restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -163,6 +265,75 @@ export interface paths {
         get: operations["system.health"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commandes des agences de l'employé, les plus récentes d'abord
+         * @description Paramètres : `search` (numéro, nom ou téléphone du client), `status`, `agency`, `customer`, `per_page`.
+         */
+        get: operations["orders.index"];
+        put?: never;
+        post: operations["orders.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcul du prix avant validation, selon la grille de l'agence. Rien n'est enregistré */
+        post: operations["orders.quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orders.cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -220,6 +391,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/price-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Grille tarifaire courante
+         * @description Paramètre `agency` (UUID) : ajoute les tarifs propres à cette agence.
+         */
+        get: operations["price-list.index"];
+        /** Modifier des prix : seuls les prix réellement changés créent une nouvelle ligne */
+        put: operations["price-list.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/article-types/{articleType}/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historique des prix d'un article pour une prestation (entreprise et agences visibles)
+         * @description Paramètre obligatoire : `service` (UUID).
+         */
+        get: operations["article-types.price-history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importer le catalogue de départ (articles et prestations, sans prix) */
+        post: operations["catalog.starter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/roles": {
         parameters: {
             query?: never;
@@ -271,6 +500,70 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["services.index"];
+        put?: never;
+        post: operations["services.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/services/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["services.update"];
+        trace?: never;
+    };
+    "/service-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["service-options.index"];
+        put?: never;
+        post: operations["service-options.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-options/{serviceOption}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["service-options.update"];
         trace?: never;
     };
     "/platform/tenants": {
@@ -337,6 +630,22 @@ export interface paths {
         put?: never;
         /** Réactiver une entreprise suspendue */
         post: operations["platform.tenants.reactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/track/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders.track"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -431,6 +740,14 @@ export interface components {
             users_count?: number;
             created_at: string | null;
         };
+        /** ArticleTypeResource */
+        ArticleTypeResource: {
+            id: string;
+            name: string;
+            category: string | null;
+            sort_order: number;
+            is_active: boolean;
+        };
         /** AuditLogResource */
         AuditLogResource: {
             id: number;
@@ -446,6 +763,10 @@ export interface components {
             } | null;
             ip_address: string | null;
             created_at: string;
+        };
+        /** CancelOrderRequest */
+        CancelOrderRequest: {
+            reason: string;
         };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
@@ -470,6 +791,29 @@ export interface components {
             currency: string;
             timezone: string;
         };
+        /** CreateOrderRequest */
+        CreateOrderRequest: {
+            /** @description Agence de dépôt (UUID). */
+            agency_id: string;
+            lines: {
+                article_type_id: string;
+                service_id: string;
+                quantity: number;
+                option_ids?: string[];
+                notes?: string | null;
+            }[];
+            /** @description Remise en FCFA (permission « orders.discount »). */
+            discount_amount?: number | null;
+            /** @description Client (UUID), non archivé. */
+            customer_id: string;
+            discount_reason?: string | null;
+            /**
+             * Format: date-time
+             * @description Date de retrait annoncée ; par défaut, selon le délai des prestations.
+             */
+            promised_at?: string | null;
+            notes?: string | null;
+        };
         /** CreateTenantRequest */
         CreateTenantRequest: {
             name: string;
@@ -492,6 +836,27 @@ export interface components {
                 password: string;
             };
         };
+        /** CustomerResource */
+        CustomerResource: {
+            id: string;
+            full_name: string;
+            phone: string;
+            email: string | null;
+            address: string | null;
+            type: components["schemas"]["CustomerType"];
+            /** @enum {string} */
+            type_label: "Particulier" | "Entreprise";
+            sms_opt_in: boolean;
+            whatsapp_opt_in: boolean;
+            notes: string | null;
+            archived_at: string | null;
+            created_at: string | null;
+        };
+        /**
+         * CustomerType
+         * @enum {string}
+         */
+        CustomerType: "individual" | "business";
         /** HealthResource */
         HealthResource: {
             /** @enum {string} */
@@ -531,6 +896,98 @@ export interface components {
                 name: string;
             }[];
         };
+        /**
+         * OptionPricing
+         * @description | |
+         *     |---|
+         *     | `fixed` <br/> Montant XOF ajouté au prix de l'article. |
+         *     | `percent` <br/> Pourcentage du prix de l'article (ex. express +50 %). |
+         * @enum {string}
+         */
+        OptionPricing: "fixed" | "percent";
+        /** OrderResource */
+        OrderResource: {
+            id: string;
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+            customer: components["schemas"]["CustomerResource"];
+            agency: {
+                id: string;
+                code: string;
+                name: string;
+                phone: string | null;
+                address: string | null;
+            };
+            lines: {
+                article_name: string;
+                service_name: string;
+                quantity: number;
+                unit_price: number;
+                options_amount: number;
+                line_total: number;
+                notes: string | null;
+                options: {
+                    name: string;
+                    unit_surcharge: number;
+                }[];
+                /** @description Étiquettes des pièces de la ligne. */
+                items: {
+                    id: string;
+                    code: string;
+                    status: components["schemas"]["OrderStatus"];
+                    /** @enum {string} */
+                    status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+                }[];
+            }[];
+            pieces: number;
+            subtotal: number;
+            discount_amount: number;
+            discount_reason: string | null;
+            total: number;
+            promised_at: string;
+            notes: string | null;
+            /** @description Chemin de la page publique de suivi, encodé dans le QR code du ticket client. */
+            tracking_path: string;
+            created_by: string | null;
+            created_at: string;
+            cancelled_at: string | null;
+            cancelled_by: string | null;
+            cancel_reason: string | null;
+            can: {
+                cancel: boolean;
+            };
+        };
+        /**
+         * OrderStatus
+         * @description Cycle de vie d'une commande (et de chacune de ses pièces).
+         * @enum {string}
+         */
+        OrderStatus: "received" | "in_progress" | "ready" | "delivered" | "cancelled";
+        /** OrderSummaryResource */
+        OrderSummaryResource: {
+            id: string;
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+            customer: {
+                id: string;
+                full_name: string;
+                phone: string;
+            };
+            agency: {
+                id: string;
+                code: string;
+                name: string;
+            };
+            /** @description Nombre de pièces (étiquettes). */
+            pieces: number;
+            total: number;
+            promised_at: string;
+            created_at: string;
+        };
         /** PermissionResource */
         PermissionResource: {
             /** @enum {string} */
@@ -551,6 +1008,56 @@ export interface components {
             role_label: "Super administrateur" | "Support" | "Finance SaaS";
             can_manage_tenants: boolean;
         };
+        /** PriceEntryResource */
+        PriceEntryResource: {
+            article_type_id: string;
+            service_id: string;
+            /** @description Tarif de l'entreprise (XOF), null si non proposé. */
+            default_price: number | null;
+            /** @description Tarif propre à l'agence demandée, null s'il n'y en a pas. */
+            agency_price: number | null;
+            /** @description Prix appliqué à la réception (XOF), null si non proposé. */
+            price: number | null;
+        };
+        /** PriceHistoryResource */
+        PriceHistoryResource: {
+            id: number;
+            price: number | null;
+            agency: {
+                id: string | null;
+                name: string | null;
+            } | null;
+            author: string | null;
+            created_at: string;
+        };
+        /** QuoteOrderRequest */
+        QuoteOrderRequest: {
+            /** @description Agence de dépôt (UUID). */
+            agency_id: string;
+            lines: {
+                article_type_id: string;
+                service_id: string;
+                quantity: number;
+                option_ids?: string[];
+                notes?: string | null;
+            }[];
+            /** @description Remise en FCFA (permission « orders.discount »). */
+            discount_amount?: number | null;
+        };
+        /** QuotedLineResource */
+        QuotedLineResource: {
+            article_name: string;
+            service_name: string;
+            quantity: number;
+            unit_price: number;
+            /** @description Suppléments des options, par pièce (XOF). */
+            options_amount: number;
+            line_total: number;
+            options: {
+                name: string;
+                unit_surcharge: number;
+            }[];
+        };
         /** RoleResource */
         RoleResource: {
             id: string;
@@ -570,11 +1077,48 @@ export interface components {
             address?: string | null;
             is_active?: boolean;
         };
+        /** SaveArticleTypeRequest */
+        SaveArticleTypeRequest: {
+            name: string;
+            /** @description Regroupement à l'écran de réception (Hauts, Linge de maison…). */
+            category?: string | null;
+            sort_order?: number;
+            is_active?: boolean;
+        };
+        /** SaveCustomerRequest */
+        SaveCustomerRequest: {
+            full_name: string;
+            /** @description Numéro de téléphone ; « 77 123 45 67 » est converti en +221771234567. */
+            phone: string;
+            /** Format: email */
+            email?: string | null;
+            address?: string | null;
+            type?: components["schemas"]["CustomerType"];
+            sms_opt_in?: boolean;
+            whatsapp_opt_in?: boolean;
+            notes?: string | null;
+        };
         /** SaveRoleRequest */
         SaveRoleRequest: {
             label: string;
             description?: string | null;
             permissions: ("scope.all_agencies" | "company.manage" | "subscription.manage" | "agencies.manage" | "users.view" | "users.manage" | "roles.manage" | "audit.view" | "catalog.view" | "catalog.manage" | "customers.view" | "customers.manage" | "orders.view" | "orders.create" | "orders.update" | "orders.cancel" | "orders.discount" | "orders.release_unpaid" | "production.advance" | "quality.check" | "incidents.report" | "payments.collect" | "payments.void" | "cash.operate" | "cash.validate" | "expenses.create" | "expenses.approve" | "reports.financial" | "deliveries.plan" | "deliveries.perform" | "inventory.manage")[];
+        };
+        /** SaveServiceOptionRequest */
+        SaveServiceOptionRequest: {
+            name: string;
+            pricing: components["schemas"]["OptionPricing"];
+            /** @description XOF pour un montant fixe, points de pourcentage sinon (50 = +50 %). */
+            amount: number;
+            is_active?: boolean;
+        };
+        /** SaveServiceRequest */
+        SaveServiceRequest: {
+            name: string;
+            /** @description Délai de retrait proposé à la réception, en heures. */
+            default_turnaround_hours: number;
+            sort_order?: number;
+            is_active?: boolean;
         };
         /** SaveUserRequest */
         SaveUserRequest: {
@@ -585,6 +1129,35 @@ export interface components {
             password: string;
             role_ids: string[];
             agency_ids: string[];
+        };
+        /** ServiceOptionResource */
+        ServiceOptionResource: {
+            id: string;
+            name: string;
+            pricing: components["schemas"]["OptionPricing"];
+            /** @enum {string} */
+            pricing_label: "Montant fixe" | "Pourcentage du prix";
+            amount: number;
+            is_active: boolean;
+        };
+        /** ServiceResource */
+        ServiceResource: {
+            id: string;
+            name: string;
+            default_turnaround_hours: number;
+            sort_order: number;
+            is_active: boolean;
+        };
+        /** SetPricesRequest */
+        SetPricesRequest: {
+            /** @description Agence dont on modifie les tarifs propres ; absent = tarifs de l'entreprise. */
+            agency_id?: string | null;
+            prices: {
+                article_type_id: string;
+                service_id: string;
+                /** @description Prix en XOF ; null = non proposé (entreprise) ou retour au tarif de l'entreprise (agence). */
+                price: number | null;
+            }[];
         };
         /** TenantResource */
         TenantResource: {
@@ -603,6 +1176,24 @@ export interface components {
             address: string | null;
             agencies_count: number;
             users_count: number;
+            created_at: string;
+        };
+        /** TrackingResource */
+        TrackingResource: {
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            status_label: "Reçue" | "En traitement" | "Prête" | "Retirée" | "Annulée";
+            company: string;
+            agency: {
+                name: string;
+                phone: string | null;
+                address: string | null;
+            };
+            pieces: number;
+            pieces_ready: number;
+            total: number;
+            promised_at: string;
             created_at: string;
         };
         /** UpdateCompanyRequest */
@@ -650,6 +1241,18 @@ export interface components {
         };
     };
     responses: {
+        /** @description Authorization error */
+        AuthorizationException: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /** @description Error overview. */
+                    message: string;
+                };
+            };
+        };
         /** @description Unauthenticated */
         AuthenticationException: {
             headers: {
@@ -675,18 +1278,6 @@ export interface components {
                     errors: {
                         [key: string]: string[];
                     };
-                };
-            };
-        };
-        /** @description Authorization error */
-        AuthorizationException: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": {
-                    /** @description Error overview. */
-                    message: string;
                 };
             };
         };
@@ -815,6 +1406,92 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["AgencyResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "article-types.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `ArticleTypeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ArticleTypeResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "article-types.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveArticleTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description `ArticleTypeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ArticleTypeResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "article-types.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article type public id */
+                articleType: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveArticleTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description `ArticleTypeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ArticleTypeResource"];
                     };
                 };
             };
@@ -1028,6 +1705,195 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "customers.index": {
+        parameters: {
+            query?: {
+                archived?: boolean;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `CustomerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description The "cursor" that points to the next set of items. */
+                            next_cursor: string | null;
+                            /** @description The "cursor" that points to the previous set of items. */
+                            prev_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "customers.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCustomerRequest"];
+            };
+        };
+        responses: {
+            /** @description `CustomerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "customers.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The customer public id */
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CustomerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "customers.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The customer public id */
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCustomerRequest"];
+            };
+        };
+        responses: {
+            /** @description `CustomerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "customers.archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The customer public id */
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CustomerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "customers.restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The customer public id */
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CustomerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "system.health": {
         parameters: {
             query?: never;
@@ -1046,6 +1912,175 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResource"];
                 };
             };
+        };
+    };
+    "orders.index": {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["OrderStatus"] | null;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `OrderSummaryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderSummaryResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description The "cursor" that points to the next set of items. */
+                            next_cursor: string | null;
+                            /** @description The "cursor" that points to the previous set of items. */
+                            prev_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteOrderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            lines: components["schemas"]["QuotedLineResource"][];
+                            subtotal: number;
+                            discount_amount: number;
+                            total: number;
+                            /** @description Date de retrait proposée par défaut. */
+                            promised_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order public id */
+                order: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "orders.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order public id */
+                order: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "platform.auth.login": {
@@ -1121,6 +2156,107 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "price-list.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `PriceEntryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceEntryResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "price-list.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPricesRequest"];
+            };
+        };
+        responses: {
+            /** @description Array of `PriceEntryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceEntryResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "article-types.price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article type public id */
+                articleType: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `PriceHistoryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceHistoryResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "catalog.starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "roles.index": {
@@ -1255,6 +2391,178 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "services.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `ServiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ServiceResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "services.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description `ServiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ServiceResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "services.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service public id */
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description `ServiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ServiceResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "service-options.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `ServiceOptionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ServiceOptionResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "service-options.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveServiceOptionRequest"];
+            };
+        };
+        responses: {
+            /** @description `ServiceOptionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ServiceOptionResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "service-options.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service option public id */
+                serviceOption: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveServiceOptionRequest"];
+            };
+        };
+        responses: {
+            /** @description `ServiceOptionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ServiceOptionResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "platform.tenants.index": {
@@ -1446,6 +2754,43 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "orders.track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TrackingResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TrackingResource"];
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "users.index": {
