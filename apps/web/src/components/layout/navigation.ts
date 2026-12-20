@@ -29,7 +29,7 @@ export type NavItem = {
 export type NavSection = { label?: string; items: NavItem[] };
 
 /** Phase actuellement livrée : les modules des phases suivantes sont affichés comme « à venir ». */
-export const CURRENT_PHASE = 2;
+export const CURRENT_PHASE = 3;
 
 export const SETTINGS_PERMISSIONS: Permission[] = [
   "company.manage",
@@ -47,8 +47,8 @@ export const navigation: NavSection[] = [
   {
     label: "Activité",
     items: [
-      { label: "Réception", href: "/reception", icon: ScanLine, phase: 3 },
-      { label: "Commandes", href: "/orders", icon: Receipt, phase: 3 },
+      { label: "Réception", href: "/reception", icon: ScanLine, phase: 3, anyOf: ["orders.create"] },
+      { label: "Commandes", href: "/orders", icon: Receipt, phase: 3, anyOf: ["orders.view", "orders.create"] },
       { label: "Production", href: "/production", icon: Shirt, phase: 4 },
       { label: "Contrôle qualité", href: "/quality", icon: ClipboardCheck, phase: 4 },
       { label: "Livraisons", href: "/deliveries", icon: Truck, phase: 9 },
