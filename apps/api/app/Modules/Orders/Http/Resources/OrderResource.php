@@ -34,6 +34,9 @@ final class OrderResource extends JsonResource
                 'article_name' => $line->article_name,
                 'service_name' => $line->service_name,
                 'quantity' => $line->quantity,
+                'pricing_unit' => $line->pricing_unit,
+                /** Poids pesé, pour le linge au kilo. */
+                'weight_grams' => $line->weight_grams,
                 'unit_price' => $line->unit_price,
                 'options_amount' => $line->options_amount,
                 'line_total' => $line->line_total,

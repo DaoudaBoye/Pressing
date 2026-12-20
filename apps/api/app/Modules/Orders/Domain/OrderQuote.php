@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Orders\Domain;
 
 use App\Modules\Catalog\Domain\PriceList;
+use App\Modules\Catalog\Domain\PricingUnit;
 use App\Modules\Catalog\Models\ArticleType;
 use App\Modules\Catalog\Models\Service;
 use App\Modules\Catalog\Models\ServiceOption;
@@ -20,7 +21,7 @@ final readonly class OrderQuote
     public function __construct(private PriceList $priceList) {}
 
     /**
-     * @param  list<array{article_type_id: string, service_id: string, quantity: int, option_ids?: list<string>, notes?: ?string}>  $lines
+     * @param  list<array{article_type_id: string, service_id: string, quantity: int, weight_grams?: ?int, option_ids?: list<string>, notes?: ?string}>  $lines
      * @return array{lines: list<QuotedLine>, subtotal: int, discount_amount: int, total: int, turnaround_hours: int}
      */
     public function __invoke(Agency $agency, array $lines, int $discount = 0): array
@@ -56,6 +57,17 @@ final readonly class OrderQuote
                 continue;
             }
 
+            $byWeight = $article->pricing_unit === PricingUnit::Kilogram;
+            $grams = $byWeight ? (int) ($line['weight_grams'] ?? 0) : null;
+            if ($byWeight && $grams <= 0) {
+                $errors["lines.{$index}.weight_grams"] = "Indiquez le poids pesé pour « {$article->name} ».";
+
+                continue;
+            }
+            $quantity = $byWeight ? 1 : $line['quantity'];
+            // Les options en % s'appliquent au prix de la pièce, ou au montant du sac pour le linge au kilo.
+            $optionBase = $byWeight ? $article->pricing_unit->amount($price, 1, $grams) : $price;
+
             $lineOptions = [];
             foreach (array_values(array_unique($line['option_ids'] ?? [])) as $optionId) {
                 $option = $options[$optionId] ?? null;
@@ -64,10 +76,10 @@ final readonly class OrderQuote
 
                     continue 2;
                 }
-                $lineOptions[] = new QuotedOption($option, $option->pricing->surcharge($option->amount, $price));
+                $lineOptions[] = new QuotedOption($option, $option->pricing->surcharge($option->amount, $optionBase));
             }
 
-            $quoted[] = new QuotedLine($article, $service, $line['quantity'], $price, $lineOptions, $line['notes'] ?? null);
+            $quoted[] = new QuotedLine($article, $service, $quantity, $price, $lineOptions, $line['notes'] ?? null, $article->pricing_unit, $grams);
             $turnaround = max($turnaround, $service->default_turnaround_hours);
         }
 

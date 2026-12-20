@@ -19,6 +19,8 @@ final class ArticleTypeResource extends JsonResource
             'category' => $this->category,
             'sort_order' => $this->sort_order,
             'is_active' => $this->is_active,
+            'pricing_unit' => $this->pricing_unit,
+            'pricing_unit_label' => $this->pricing_unit->label(),
         ];
     }
 }

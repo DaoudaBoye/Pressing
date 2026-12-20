@@ -106,8 +106,9 @@ it('imports a starter catalog without prices, only into an empty catalog', funct
     $this->actingAs($this->owner)->postJson('/api/v1/catalog/starter')->assertNoContent();
 
     $articles = $this->actingAs($this->owner)->getJson('/api/v1/article-types')->assertOk()->json('data');
-    expect(count($articles))->toBe(count(array_merge(...array_values(ImportStarterCatalog::ARTICLES))))
-        ->and(array_column($articles, 'name'))->toContain('Grand boubou');
+    expect(count($articles))->toBe(count(array_merge(...array_values(ImportStarterCatalog::ARTICLES))) + count(ImportStarterCatalog::BY_WEIGHT))
+        ->and(array_column($articles, 'name'))->toContain('Grand boubou')
+        ->and(collect($articles)->firstWhere('name', 'Linge au kilo')['pricing_unit'])->toBe('kg');
     $this->actingAs($this->owner)->getJson('/api/v1/price-list')->assertJsonCount(0, 'data');
 
     $this->actingAs($this->owner)->postJson('/api/v1/catalog/starter')->assertUnprocessable();

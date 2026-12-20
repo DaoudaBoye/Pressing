@@ -210,3 +210,43 @@ it('numbers orders atomically per agency', function () {
     ]);
     expect($numbers)->toBe(['PLT-00001', 'PLT-00002']);
 });
+
+it('prices laundry by weight: price per kilo × weighed grams, one tag per bag', function () {
+    $laundry = $this->actingAs($this->owner)->postJson('/api/v1/article-types', [
+        'name' => 'Linge au kilo', 'category' => 'Au kilo', 'pricing_unit' => 'kg',
+    ])->assertCreated()->assertJsonPath('data.pricing_unit_label', 'Au kilo')->json('data.id');
+    $this->actingAs($this->owner)->putJson('/api/v1/price-list', ['prices' => [
+        ['article_type_id' => $laundry, 'service_id' => $this->wash, 'price' => 700],
+    ]])->assertOk();
+
+    $line = fn (array $extra) => orderPayload($this, ['lines' => [
+        ['article_type_id' => $laundry, 'service_id' => $this->wash, 'quantity' => 5, ...$extra],
+    ]]);
+
+    $this->actingAs($this->owner)->postJson('/api/v1/orders', $line([]))
+        ->assertUnprocessable()->assertJsonPath('errors', ['lines.0.weight_grams' => ['Indiquez le poids pesé pour « Linge au kilo ».']]);
+
+    // 3,5 kg × 700 = 2 450 ; express 50 % du sac = 1 225 ; une seule étiquette (le sac), quantité ignorée.
+    $order = $this->actingAs($this->owner)->postJson('/api/v1/orders', $line(['weight_grams' => 3500, 'option_ids' => [$this->express]]))
+        ->assertCreated()->json('data');
+    expect($order['lines'][0])->toMatchArray([
+        'pricing_unit' => 'kg', 'weight_grams' => 3500, 'quantity' => 1,
+        'unit_price' => 700, 'options_amount' => 1225, 'line_total' => 3675,
+    ])->and($order['pieces'])->toBe(1)->and($order['total'])->toBe(3675);
+
+    // Arrondi au franc supérieur : 1,234 kg × 700 = 863,8 → 864.
+    $this->actingAs($this->owner)->postJson('/api/v1/orders/quote', $line(['weight_grams' => 1234]))
+        ->assertOk()->assertJsonPath('data.lines.0.line_total', 864);
+});
+
+it('keeps per-kilo line amounts consistent at database level', function () {
+    $this->actingAs($this->owner)->postJson('/api/v1/orders', orderPayload($this))->assertCreated();
+
+    Companies::within($this->company['tenant'], function () {
+        $line = DB::table('order_lines')->first();
+        expect(fn () => DB::transaction(fn () => DB::table('order_lines')->insert([
+            ...collect((array) $line)->except(['id', 'created_at'])->all(),
+            'pricing_unit' => 'kg', 'quantity' => 1, 'weight_grams' => 2000, 'unit_price' => 700, 'options_amount' => 0, 'line_total' => 1,
+        ])))->toThrow(QueryException::class, 'order_lines_total_check');
+    });
+});

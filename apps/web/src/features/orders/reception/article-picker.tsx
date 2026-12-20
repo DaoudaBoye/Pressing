@@ -61,6 +61,7 @@ export function ArticlePicker({
                 <span className="block font-medium">{entry.article.name}</span>
                 <span className="text-ink-muted text-xs">
                   dès {formatXOF(Math.min(...entry.services.map((s) => s.price)))}
+                  {entry.article.pricing_unit === "kg" ? " le kilo" : ""}
                 </span>
               </button>
             ))}

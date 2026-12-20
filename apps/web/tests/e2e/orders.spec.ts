@@ -96,3 +96,35 @@ test("a counter clerk takes an order, prints the ticket, and the customer follow
   await expect(page.getByRole("status")).toContainText("Le client a changé d'avis");
   await expect(page.getByRole("link", { name: "Ticket et étiquettes" })).toHaveCount(0);
 });
+
+test("laundry by the kilo is weighed at the counter and priced by weight", async ({ page }) => {
+  const platform = await platformSession();
+  const { owner } = await platform.createTenant(`Pressing Kilo ${uid()}`);
+  await platform.dispose();
+
+  await staffLogin(page, owner.email, owner.password);
+  await page.getByRole("link", { name: "Catalogue et tarifs" }).click();
+  await page.getByRole("button", { name: /catalogue type/ }).click();
+  await page.getByLabel("Prix Linge au kilo, Lavage et repassage").fill("700");
+  await page.getByRole("button", { name: "Enregistrer les prix" }).click();
+  await expect(page.getByText("1 prix enregistré")).toBeVisible();
+
+  await page.getByRole("link", { name: "Réception" }).click();
+  await page.getByLabel("Rechercher le client").fill("77 600 00 01");
+  await page.getByRole("button", { name: "Nouveau client" }).click();
+  const customer = page.getByRole("dialog", { name: "Nouveau client" });
+  await customer.getByLabel("Nom complet").fill("Awa Diop");
+  await customer.getByRole("button", { name: "Enregistrer" }).click();
+
+  // Le sac doit être pesé avant tout calcul : 3,5 kg × 700 FCFA = 2 450 FCFA.
+  await page.getByRole("button", { name: "Ajouter Linge au kilo" }).click();
+  await expect(page.getByLabel("Total de la commande")).toHaveText("Pesée à saisir");
+  await expect(page.getByRole("button", { name: "Enregistrer la commande" })).toBeDisabled();
+  await page.getByLabel("Poids Linge au kilo (kg)").fill("3,5");
+  await expect(page.getByLabel("Total de la commande")).toHaveText(/2\s?450\s?FCFA/);
+  await page.getByRole("button", { name: "Enregistrer la commande" }).click();
+
+  await expect(page.getByRole("heading", { name: /^Commande / })).toBeVisible();
+  await expect(page.getByText("3,5 kg de Linge au kilo")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "1 pièce", exact: true })).toBeVisible();
+});

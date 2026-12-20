@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Http\Requests;
 
 use App\Core\Tenancy\Rules\UniqueNameInTenant;
+use App\Modules\Catalog\Domain\PricingUnit;
 use App\Modules\Catalog\Models\ArticleType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 final class SaveArticleTypeRequest extends FormRequest
 {
@@ -29,11 +31,13 @@ final class SaveArticleTypeRequest extends FormRequest
             'category' => ['nullable', 'string', 'max:60'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:10000'],
             'is_active' => ['sometimes', 'boolean'],
+            /** Facturation à la pièce (par défaut) ou au kilo. */
+            'pricing_unit' => ['sometimes', Rule::enum(PricingUnit::class)],
         ];
     }
 
     public function attributes(): array
     {
-        return ['category' => 'catégorie', 'sort_order' => 'ordre'];
+        return ['category' => 'catégorie', 'sort_order' => 'ordre', 'pricing_unit' => 'facturation'];
     }
 }
