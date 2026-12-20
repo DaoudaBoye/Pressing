@@ -47,7 +47,12 @@ function ActiveCheckbox<T extends FieldValues & { is_active: boolean }>({
 
 // --- Articles ----------------------------------------------------------------
 
-const articleSchema = z.object({ name, category: z.string().max(60), is_active: z.boolean() });
+const articleSchema = z.object({
+  name,
+  category: z.string().max(60),
+  pricing_unit: z.enum(["piece", "kg"]),
+  is_active: z.boolean(),
+});
 type ArticleValues = z.infer<typeof articleSchema>;
 
 export function ArticleDialogContent({
@@ -65,6 +70,7 @@ export function ArticleDialogContent({
     defaultValues: {
       name: article?.name ?? "",
       category: article?.category ?? "",
+      pricing_unit: article?.pricing_unit ?? "piece",
       is_active: article?.is_active ?? true,
     },
   });
@@ -76,7 +82,7 @@ export function ArticleDialogContent({
       toast.success(article ? "Article mis à jour." : "Article ajouté.");
       onDone();
     } catch (error) {
-      applyServerErrors(error, form.setError, ["name", "category", "is_active"]);
+      applyServerErrors(error, form.setError, ["name", "category", "pricing_unit", "is_active"]);
     }
   });
 
@@ -104,6 +110,17 @@ export function ArticleDialogContent({
                 <option key={category} value={category} />
               ))}
             </datalist>
+          </Field>
+          <Field
+            label="Facturation"
+            htmlFor="article-pricing-unit"
+            error={errors.pricing_unit?.message}
+            hint="Au kilo : le prix de la grille est un prix au kilo, et le poids est pesé à la réception."
+          >
+            <Select id="article-pricing-unit" {...form.register("pricing_unit")}>
+              <option value="piece">À la pièce</option>
+              <option value="kg">Au kilo</option>
+            </Select>
           </Field>
           {article && (
             <ActiveCheckbox

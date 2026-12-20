@@ -12,6 +12,7 @@ import { Table, Td, Th } from "@/components/ui/table";
 import { useSession } from "@/features/auth/session";
 import { formatDateTime, formatPhone, formatXOF } from "@/lib/format";
 import { useOrder } from "./api";
+import { isByWeight, lineQuantity } from "./line-format";
 import { CancelOrderDialogContent } from "./cancel-order-dialog";
 import { OrderStatusBadge } from "./order-status-badge";
 
@@ -82,7 +83,7 @@ export function OrderDetail({ id }: { id: string }) {
                 <tr key={index} className="border-border border-b last:border-b-0">
                   <Td>
                     <p className="font-medium">
-                      {line.quantity} × {line.article_name}
+                      {lineQuantity(line)} {line.article_name}
                     </p>
                     <p className="text-ink-muted text-xs">
                       {line.service_name}
@@ -102,7 +103,9 @@ export function OrderDetail({ id }: { id: string }) {
                     </ul>
                   </Td>
                   <Td className="text-right whitespace-nowrap tabular-nums">
-                    {formatXOF(line.unit_price + line.options_amount)}
+                    {isByWeight(line)
+                      ? `${formatXOF(line.unit_price)}/kg`
+                      : formatXOF(line.unit_price + line.options_amount)}
                   </Td>
                   <Td className="text-right font-medium whitespace-nowrap tabular-nums">
                     {formatXOF(line.line_total)}

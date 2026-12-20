@@ -13,6 +13,8 @@ export type DraftLine = {
   article_type_id: string;
   service_id: string;
   quantity: number;
+  /** Poids saisi en kilos (« 3,5 »), pour un article au kilo. */
+  weight: string;
   option_ids: string[];
   notes: string;
 };
@@ -28,8 +30,15 @@ type Props = {
   onRemove: () => void;
 };
 
+/** « 3,5 » → 3500 grammes ; null si vide ou invalide. */
+export function parseWeight(value: string): number | null {
+  const kilos = Number(value.replace(",", ".").trim());
+  return value.trim() && Number.isFinite(kilos) && kilos > 0 ? Math.round(kilos * 1000) : null;
+}
+
 export function OrderLineRow({ line, entry, options, total, errors, onChange, onRemove }: Props) {
   const name = entry.article.name;
+  const byWeight = entry.article.pricing_unit === "kg";
   const toggle = (id: string) =>
     onChange({
       ...line,
@@ -49,38 +58,55 @@ export function OrderLineRow({ line, entry, options, total, errors, onChange, on
           {entry.services.map(({ service, price }) => (
             <option key={service.id} value={service.id}>
               {service.name} · {formatXOF(price)}
+              {byWeight ? "/kg" : ""}
             </option>
           ))}
         </Select>
-        <div
-          className="border-border rounded-control flex items-center border"
-          role="group"
-          aria-label={`Quantité ${name}`}
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            aria-label={`Retirer une pièce : ${name}`}
-            disabled={line.quantity <= 1}
-            onClick={() => onChange({ ...line, quantity: line.quantity - 1 })}
+        {byWeight ? (
+          <div className="relative w-28">
+            <Input
+              aria-label={`Poids ${name} (kg)`}
+              inputMode="decimal"
+              placeholder="Poids"
+              className="pr-9 text-right"
+              value={line.weight}
+              onChange={(event) => onChange({ ...line, weight: event.target.value.replace(/[^\d.,]/g, "") })}
+            />
+            <span className="text-ink-faint pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs">
+              kg
+            </span>
+          </div>
+        ) : (
+          <div
+            className="border-border rounded-control flex items-center border"
+            role="group"
+            aria-label={`Quantité ${name}`}
           >
-            <Minus aria-hidden />
-          </Button>
-          <span className="w-8 text-center text-sm font-semibold tabular-nums" aria-live="polite">
-            {line.quantity}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            aria-label={`Ajouter une pièce : ${name}`}
-            disabled={line.quantity >= 99}
-            onClick={() => onChange({ ...line, quantity: line.quantity + 1 })}
-          >
-            <Plus aria-hidden />
-          </Button>
-        </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label={`Retirer une pièce : ${name}`}
+              disabled={line.quantity <= 1}
+              onClick={() => onChange({ ...line, quantity: line.quantity - 1 })}
+            >
+              <Minus aria-hidden />
+            </Button>
+            <span className="w-8 text-center text-sm font-semibold tabular-nums" aria-live="polite">
+              {line.quantity}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label={`Ajouter une pièce : ${name}`}
+              disabled={line.quantity >= 99}
+              onClick={() => onChange({ ...line, quantity: line.quantity + 1 })}
+            >
+              <Plus aria-hidden />
+            </Button>
+          </div>
+        )}
         <p className="w-28 text-right text-sm font-semibold tabular-nums">
           {total === undefined ? "…" : formatXOF(total)}
         </p>

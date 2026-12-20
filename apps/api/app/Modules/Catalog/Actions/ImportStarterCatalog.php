@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Actions;
 
 use App\Core\Audit\AuditLogger;
+use App\Modules\Catalog\Domain\PricingUnit;
 use App\Modules\Catalog\Models\ArticleType;
 use App\Modules\Catalog\Models\Service;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,9 @@ final readonly class ImportStarterCatalog
         'Linge de maison' => ['Drap', 'Housse de couette', 'Couverture', 'Rideau', 'Nappe', 'Serviette'],
         'Accessoires' => ['Cravate', 'Foulard', 'Casquette / chapeau'],
     ];
+
+    /** @var list<string> Articles facturés au poids */
+    public const BY_WEIGHT = ['Linge au kilo'];
 
     /** @var array<string, int> Prestation => délai proposé en heures */
     public const SERVICES = [
@@ -50,6 +54,12 @@ final readonly class ImportStarterCatalog
                 foreach ($names as $name) {
                     ArticleType::query()->create(['name' => $name, 'category' => $category, 'sort_order' => $order++]);
                 }
+            }
+
+            foreach (self::BY_WEIGHT as $name) {
+                ArticleType::query()->create([
+                    'name' => $name, 'category' => 'Au kilo', 'sort_order' => $order++, 'pricing_unit' => PricingUnit::Kilogram,
+                ]);
             }
 
             $order = 0;

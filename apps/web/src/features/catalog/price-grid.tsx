@@ -148,6 +148,11 @@ function PriceMatrix({ agencyId, canManage }: { agencyId: string | null; canMana
                       >
                         <span className="flex items-center gap-1.5">
                           {article.name}
+                          {article.pricing_unit === "kg" && (
+                            <span className="bg-accent-soft text-accent rounded-full px-1.5 py-0.5 text-[10px] font-semibold">
+                              au kilo
+                            </span>
+                          )}
                           <button
                             type="button"
                             className="text-ink-faint hover:text-ink rounded p-0.5"
@@ -182,13 +187,17 @@ function PriceMatrix({ agencyId, canManage }: { agencyId: string | null; canMana
                                 }
                                 onChange={(event) => setDrafts((d) => ({ ...d, [cell]: digits(event.target.value) }))}
                                 className={cn(
-                                  "rounded-control placeholder:text-ink-faint h-8 w-full border bg-transparent pr-12 pl-2 text-right tabular-nums outline-none",
+                                  "rounded-control placeholder:text-ink-faint h-8 w-full border pr-16 pl-2 text-right tabular-nums outline-none",
                                   "focus-visible:border-accent focus-visible:ring-accent/20 focus-visible:ring-3 disabled:opacity-100",
-                                  dirty ? "border-accent bg-accent-soft" : "hover:border-border border-transparent",
+                                  dirty
+                                    ? "border-accent bg-accent-soft"
+                                    : canManage
+                                      ? "border-border bg-surface hover:border-border-strong"
+                                      : "border-transparent bg-transparent",
                                 )}
                               />
                               <span className="text-ink-faint pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[11px]">
-                                FCFA
+                                {article.pricing_unit === "kg" ? "FCFA/kg" : "FCFA"}
                               </span>
                             </div>
                           </td>

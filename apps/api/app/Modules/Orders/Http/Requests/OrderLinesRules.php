@@ -19,6 +19,8 @@ final class OrderLinesRules
             'lines.*.article_type_id' => ['required', 'string', new TenantExists('article_types')],
             'lines.*.service_id' => ['required', 'string', new TenantExists('services')],
             'lines.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
+            /** Poids pesé en grammes, obligatoire pour un article au kilo (ex. 3 500 pour 3,5 kg). */
+            'lines.*.weight_grams' => ['nullable', 'integer', 'min:50', 'max:500000'],
             'lines.*.option_ids' => ['sometimes', 'array', 'max:10'],
             'lines.*.option_ids.*' => ['string', new TenantExists('service_options')],
             'lines.*.notes' => ['nullable', 'string', 'max:500'],
@@ -36,6 +38,7 @@ final class OrderLinesRules
             'lines.*.article_type_id' => 'article',
             'lines.*.service_id' => 'prestation',
             'lines.*.quantity' => 'quantité',
+            'lines.*.weight_grams' => 'poids',
             'lines.*.option_ids.*' => 'option',
             'lines.*.notes' => 'remarques',
             'discount_amount' => 'remise',

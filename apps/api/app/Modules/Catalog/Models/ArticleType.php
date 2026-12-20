@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Models;
 
 use App\Core\Tenancy\BelongsToTenant;
+use App\Modules\Catalog\Domain\PricingUnit;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property ?string $category
  * @property int $sort_order
  * @property bool $is_active
+ * @property PricingUnit $pricing_unit
  */
 final class ArticleType extends Model
 {
@@ -26,7 +28,7 @@ final class ArticleType extends Model
 
     protected $guarded = ['id', 'public_id', 'tenant_id'];
 
-    protected $attributes = ['sort_order' => 0, 'is_active' => true];
+    protected $attributes = ['sort_order' => 0, 'is_active' => true, 'pricing_unit' => 'piece'];
 
     public function uniqueIds(): array
     {
@@ -40,6 +42,6 @@ final class ArticleType extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'sort_order' => 'integer'];
+        return ['is_active' => 'boolean', 'sort_order' => 'integer', 'pricing_unit' => PricingUnit::class];
     }
 }

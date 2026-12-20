@@ -31,7 +31,7 @@ final readonly class CreateOrder
     ) {}
 
     /**
-     * @param  array{lines: list<array{article_type_id: string, service_id: string, quantity: int, option_ids?: list<string>, notes?: ?string}>, discount_amount?: ?int, discount_reason?: ?string, promised_at?: ?string, notes?: ?string}  $data
+     * @param  array{lines: list<array{article_type_id: string, service_id: string, quantity: int, weight_grams?: ?int, option_ids?: list<string>, notes?: ?string}>, discount_amount?: ?int, discount_reason?: ?string, promised_at?: ?string, notes?: ?string}  $data
      */
     public function __invoke(User $actor, Agency $agency, Customer $customer, array $data): Order
     {
@@ -64,6 +64,8 @@ final readonly class CreateOrder
                     'article_name' => $line->article->name,
                     'service_name' => $line->service->name,
                     'quantity' => $line->quantity,
+                    'pricing_unit' => $line->unit->value,
+                    'weight_grams' => $line->weightGrams,
                     'unit_price' => $line->unitPrice,
                     'options_amount' => $line->optionsAmount(),
                     'line_total' => $line->total(),

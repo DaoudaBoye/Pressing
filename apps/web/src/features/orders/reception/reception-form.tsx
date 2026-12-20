@@ -1,6 +1,7 @@
 "use client";
 
 import { PackageOpen } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +20,7 @@ import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useCreateOrder, useQuote, type QuoteInput } from "../api";
 import { ArticlePicker } from "./article-picker";
 import { CustomerPicker } from "./customer-picker";
-import { OrderLineRow, type DraftLine } from "./order-line-row";
+import { OrderLineRow, parseWeight, type DraftLine } from "./order-line-row";
 import { useReceptionCatalog, type ReceptionArticle } from "./use-reception-catalog";
 
 /** ISO (UTC) → valeur d'un champ datetime-local (heure locale du poste). */
@@ -46,21 +47,25 @@ export function ReceptionForm() {
   const canDiscount = can("orders.discount");
 
   const discountAmount = Number(discount.replace(/\D/g, "") || 0);
+  const isByWeight = (line: DraftLine) => catalog.data?.byId.get(line.article_type_id)?.article.pricing_unit === "kg";
+  // Le linge au kilo doit être pesé avant de pouvoir chiffrer la commande.
+  const missingWeight = lines.some((line) => isByWeight(line) && parseWeight(line.weight) === null);
   const quoteInput = useMemo<QuoteInput | null>(
     () =>
-      agencyId && lines.length > 0
+      agencyId && lines.length > 0 && !missingWeight
         ? {
             agency_id: agencyId,
-            lines: lines.map(({ article_type_id, service_id, quantity, option_ids }) => ({
+            lines: lines.map(({ article_type_id, service_id, quantity, option_ids, weight }) => ({
               article_type_id,
               service_id,
               quantity,
+              weight_grams: parseWeight(weight),
               option_ids,
             })),
             discount_amount: discountAmount || null,
           }
         : null,
-    [agencyId, lines, discountAmount],
+    [agencyId, lines, discountAmount, missingWeight],
   );
   const quote = useQuote(useDebouncedValue(quoteInput, 250));
   const quoteErrors = quote.error instanceof ApiError ? (quote.error.problem.errors ?? {}) : {};
@@ -74,9 +79,10 @@ export function ReceptionForm() {
 
   const pick = (entry: ReceptionArticle) => {
     const service = entry.services[0].service.id;
-    const same = lines.find(
-      (line) => line.article_type_id === entry.article.id && line.service_id === service && !line.notes,
-    );
+    // À la pièce, un nouveau clic augmente la quantité ; au kilo, chaque clic ajoute un sac à peser.
+    const same =
+      entry.article.pricing_unit !== "kg" &&
+      lines.find((line) => line.article_type_id === entry.article.id && line.service_id === service && !line.notes);
     updateLines(
       same
         ? lines.map((line) => (line === same ? { ...line, quantity: Math.min(line.quantity + 1, 99) } : line))
@@ -87,6 +93,7 @@ export function ReceptionForm() {
               article_type_id: entry.article.id,
               service_id: service,
               quantity: 1,
+              weight: "",
               option_ids: [],
               notes: "",
             },
@@ -109,6 +116,7 @@ export function ReceptionForm() {
           article_type_id: line.article_type_id,
           service_id: line.service_id,
           quantity: line.quantity,
+          weight_grams: parseWeight(line.weight),
           option_ids: line.option_ids,
           notes: line.notes.trim() || null,
         })),
@@ -129,8 +137,9 @@ export function ReceptionForm() {
     }
   };
 
-  const pieces = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const ready = !!agencyId && !!customer && lines.length > 0 && !quote.error && !!quote.data && !stale;
+  const pieces = lines.reduce((sum, line) => sum + (isByWeight(line) ? 1 : line.quantity), 0);
+  const ready =
+    !!agencyId && !!customer && lines.length > 0 && !missingWeight && !quote.error && !!quote.data && !stale;
 
   return (
     <>
@@ -180,7 +189,7 @@ export function ReceptionForm() {
                 <CardTitle>2. Pièces déposées</CardTitle>
                 {pieces > 0 && (
                   <span className="text-ink-muted text-xs">
-                    {pieces} pièce{pieces > 1 ? "s" : ""}
+                    {pieces} étiquette{pieces > 1 ? "s" : ""}
                   </span>
                 )}
               </CardHeader>
@@ -193,6 +202,11 @@ export function ReceptionForm() {
                   icon={PackageOpen}
                   title="Aucun article avec un prix"
                   description="Renseignez la grille tarifaire (Catalogue et tarifs) pour pouvoir prendre des commandes."
+                  action={
+                    <Button asChild variant="secondary">
+                      <Link href="/catalog/prices">Ouvrir la grille tarifaire</Link>
+                    </Button>
+                  }
                 />
               ) : (
                 <>
@@ -210,7 +224,7 @@ export function ReceptionForm() {
                             line={line}
                             entry={entry}
                             options={catalog.data!.options}
-                            total={stale ? undefined : quote.data?.lines[index]?.line_total}
+                            total={stale || missingWeight ? undefined : quote.data?.lines[index]?.line_total}
                             errors={lineErrors}
                             onChange={(next) => updateLines(lines.map((l) => (l.key === line.key ? next : l)))}
                             onRemove={() => updateLines(lines.filter((l) => l.key !== line.key))}
@@ -247,7 +261,13 @@ export function ReceptionForm() {
                 <div className="border-border flex justify-between border-t pt-2 text-base font-semibold">
                   <dt>Total</dt>
                   <dd className="tabular-nums" aria-label="Total de la commande">
-                    {lines.length === 0 ? formatXOF(0) : quote.data && !stale ? formatXOF(quote.data.total) : "Calcul…"}
+                    {lines.length === 0
+                      ? formatXOF(0)
+                      : missingWeight
+                        ? "Pesée à saisir"
+                        : quote.data && !stale
+                          ? formatXOF(quote.data.total)
+                          : "Calcul…"}
                   </dd>
                 </div>
               </dl>

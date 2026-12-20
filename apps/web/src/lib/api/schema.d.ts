@@ -747,6 +747,9 @@ export interface components {
             category: string | null;
             sort_order: number;
             is_active: boolean;
+            pricing_unit: components["schemas"]["PricingUnit"];
+            /** @enum {string} */
+            pricing_unit_label: "À la pièce" | "Au kilo";
         };
         /** AuditLogResource */
         AuditLogResource: {
@@ -799,6 +802,8 @@ export interface components {
                 article_type_id: string;
                 service_id: string;
                 quantity: number;
+                /** @description Poids pesé en grammes, obligatoire pour un article au kilo (ex. 3 500 pour 3,5 kg). */
+                weight_grams?: number | null;
                 option_ids?: string[];
                 notes?: string | null;
             }[];
@@ -924,6 +929,9 @@ export interface components {
                 article_name: string;
                 service_name: string;
                 quantity: number;
+                pricing_unit: components["schemas"]["PricingUnit"];
+                /** @description Poids pesé, pour le linge au kilo. */
+                weight_grams: number | null;
                 unit_price: number;
                 options_amount: number;
                 line_total: number;
@@ -1030,6 +1038,12 @@ export interface components {
             author: string | null;
             created_at: string;
         };
+        /**
+         * PricingUnit
+         * @description Unité de facturation d'un article : à la pièce, ou au poids (linge au kilo).
+         * @enum {string}
+         */
+        PricingUnit: "piece" | "kg";
         /** QuoteOrderRequest */
         QuoteOrderRequest: {
             /** @description Agence de dépôt (UUID). */
@@ -1038,6 +1052,8 @@ export interface components {
                 article_type_id: string;
                 service_id: string;
                 quantity: number;
+                /** @description Poids pesé en grammes, obligatoire pour un article au kilo (ex. 3 500 pour 3,5 kg). */
+                weight_grams?: number | null;
                 option_ids?: string[];
                 notes?: string | null;
             }[];
@@ -1049,8 +1065,10 @@ export interface components {
             article_name: string;
             service_name: string;
             quantity: number;
+            pricing_unit: components["schemas"]["PricingUnit"];
+            weight_grams: number | null;
             unit_price: number;
-            /** @description Suppléments des options, par pièce (XOF). */
+            /** @description Suppléments des options (XOF) : par pièce, ou pour le sac au kilo. */
             options_amount: number;
             line_total: number;
             options: {
@@ -1084,6 +1102,8 @@ export interface components {
             category?: string | null;
             sort_order?: number;
             is_active?: boolean;
+            /** @description Facturation à la pièce (par défaut) ou au kilo. */
+            pricing_unit?: components["schemas"]["PricingUnit"];
         };
         /** SaveCustomerRequest */
         SaveCustomerRequest: {

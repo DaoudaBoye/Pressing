@@ -45,7 +45,10 @@ export function ArticleList() {
         onAdd={() => setEditing("new")}
         onEdit={setEditing}
         extraEmptyAction={canManage && <StarterCatalogButton />}
-        columns={[{ header: "Catégorie", cell: (a) => a.category ?? "—", className: "text-ink-muted" }]}
+        columns={[
+          { header: "Catégorie", cell: (a) => a.category ?? "—", className: "text-ink-muted" },
+          { header: "Facturation", cell: (a) => a.pricing_unit_label, className: "text-ink-muted" },
+        ]}
       />
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         {editing !== null && (

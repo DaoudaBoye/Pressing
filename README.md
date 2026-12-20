@@ -30,6 +30,15 @@ docker compose exec api php artisan platform:create-admin --name="Admin" --email
 - API : <http://localhost:8000/api/v1/health>
 - Documentation API (OpenAPI) : <http://localhost:8000/docs/api>
 
+### Après un `git pull`
+
+```bash
+docker compose exec api php artisan migrate
+docker compose restart web
+```
+
+Sous Windows, le serveur web ne voit pas toujours les fichiers modifiés par `git pull` : le redémarrer suffit. Si l'interface reste ancienne, supprimez `apps/web/.next` puis redémarrez `web`.
+
 ## Démarrage sans Docker
 
 Prérequis : PHP 8.3+ (pdo_pgsql, redis, intl), Composer, Node 22, PostgreSQL 16+, Redis.

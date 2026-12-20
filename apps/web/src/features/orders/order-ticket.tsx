@@ -10,6 +10,7 @@ import { useSession } from "@/features/auth/session";
 import { formatDate, formatDateTime, formatPhone, formatXOF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useOrder, type Order } from "./api";
+import { lineQuantity } from "./line-format";
 
 /**
  * Impression au format ticket de caisse (80 mm) : le ticket du client, avec le QR code
@@ -86,7 +87,7 @@ function CustomerTicket({ order, className }: { order: Order; className?: string
           {order.lines.map((line, index) => (
             <tr key={index} className="align-top">
               <td className="py-1 pr-2">
-                {line.quantity} × {line.article_name}
+                {lineQuantity(line)} {line.article_name}
                 <span className="block text-[11px]">
                   {line.service_name}
                   {line.options.map((option) => ` + ${option.name}`).join("")}
